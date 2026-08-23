@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OnboardingStatus {
+  NEW
+  BRAND_SAVED
+  READY
+}
+
+enum CampaignStatus {
+  DRAFT
+  GENERATING
+  READY_FOR_REVIEW
+  APPROVED
+  SCHEDULED
+  PUBLISHING
+  LIVE
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum CampaignAlignment {
+  RIGHT
+  CENTER
+  LEFT
+}
+
+enum AssetType {
+  DESKTOP_BACKGROUND
+  MOBILE_BACKGROUND
+}
+
+enum AssetSource {
+  AI
+  UPLOAD
+}
+
+enum AssetStatus {
+  PENDING
+  READY
+  FAILED
+}
+
+model Session {
+  id                  String   @id
+  shop                String
+  state               String
+  isOnline            Boolean  @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean  @default(false)
+  locale              String?
+  collaborator        Boolean? @default(false)
+  emailVerified       Boolean? @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+model Shop {
+  id               String           @id @default(cuid())
+  shopifyShopId    String           @unique
+  shopDomain       String           @unique
+  name             String?
+  country          String           @default("IL")
+  locale           String           @default("he")
+  currency         String           @default("ILS")
+  timezone         String           @default("Asia/Jerusalem")
+  onboardingStatus OnboardingStatus @default(NEW)
+  uninstalledAt    DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  brandProfile BrandProfile?
+  bannerSlots  BannerSlot[]
+  campaigns    Campaign[]
+  activityLogs ActivityLog[]
+}
+
+model BrandProfile {
+  id                String   @id @default(cuid())
+  shopId            String   @unique
+  shop              Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  brandName         String
+  logoUrl           String?
+  primaryColor      String?
+  secondaryColor    String?
+  accentColor       String?
+  textColor         String?  @default("#FFFFFF")
+  style             String   @default("PREMIUM")
+  tone              String   @default("WARM")
+  categoryPrimary   String   @default("GENERAL_ECOMMERCE")
+  categorySecondary String[] @default([])
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model BannerSlot {
+  id         String   @id @default(cuid())
+  shopId     String
+  shop       Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  slotKey    String   @default("MAIN_HERO")
+  status     String   @default("PENDING")
+  lastSeenAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([shopId, slotKey])
+}
+
+model EventTemplate {
+  id                    String   @id @default(cuid())
+  slug                  String   @unique
+  country               String
+  locale                String   @default("he")
+  name                  String
+  nameHe                String?
+  eventType             String
+  categories            String[] @default([])
+  priority              Int      @default(50)
+  isActive              Boolean  @default(true)
+  promptContext         String?
+  defaultHeadlineHe     String?
+  defaultSubheadlineHe  String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  occurrences EventOccurrence[]
+}
+
+model EventOccurrence {
+  id                       String   @id @default(cuid())
+  templateId               String
+  template                 EventTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  year                     Int
+  eventStart               DateTime
+  eventEnd                 DateTime
+  recommendedCampaignStart DateTime
+  recommendedCampaignEnd   DateTime
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  campaigns Campaign[]
+
+  @@unique([templateId, year])
+}
+
+model Campaign {
+  id                String            @id @default(cuid())
+  shopId            String
+  shop              Shop              @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  eventOccurrenceId String?
+  eventOccurrence   EventOccurrence?  @relation(fields: [eventOccurrenceId], references: [id], onDelete: SetNull)
+  name              String
+  status            CampaignStatus    @default(DRAFT)
+  headline          String
+  subheadline       String?
+  ctaLabel          String?
+  ctaUrl            String?
+  textColor         String            @default("#FFFFFF")
+  alignment         CampaignAlignment @default(RIGHT)
+  overlay           Float             @default(0.24)
+  startAt           DateTime?
+  endAt             DateTime?
+  previousPayload   Json?
+  activePayload     Json?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  approvedAt        DateTime?
+  publishedAt       DateTime?
+  endedAt           DateTime?
+
+  assets       Asset[]
+  activityLogs ActivityLog[]
+}
+
+model Asset {
+  id             String      @id @default(cuid())
+  campaignId     String
+  campaign       Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  type           AssetType
+  source         AssetSource
+  status         AssetStatus @default(PENDING)
+  provider       String?
+  model          String?
+  prompt         String?     @db.Text
+  shopifyFileId  String?
+  shopifyCdnUrl  String?     @db.Text
+  width          Int?
+  height         Int?
+  usage          Json?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model ActivityLog {
+  id         String    @id @default(cuid())
+  shopId     String
+  shop       Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  campaignId String?
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  action     String
+  status     String
+  metadata   Json?
+  createdAt  DateTime  @default(now())
+}

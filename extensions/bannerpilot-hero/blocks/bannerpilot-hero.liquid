@@ -1,0 +1,78 @@
+{% liquid
+  assign runtime_manifest = app.metafields.bannerpilot.runtime.value
+  assign desktop_image = block.settings.desktop_image
+  assign mobile_image = block.settings.mobile_image | default: desktop_image
+%}
+
+<div
+  class="bannerpilot-hero bannerpilot-align-{{ block.settings.alignment }}"
+  data-bannerpilot-root
+  data-bannerpilot-proxy="/apps/bannerpilot/runtime"
+  data-bannerpilot-campaign="evergreen"
+  style="--bp-text: {{ block.settings.text_color }}; --bp-overlay: {{ block.settings.overlay | divided_by: 100.0 }}; --bp-min-height: {{ block.settings.height }}px;"
+>
+  <picture class="bannerpilot-media">
+    <source data-bannerpilot-mobile media="(max-width: 749px)"{% if mobile_image != blank %} srcset="{{ mobile_image | image_url: width: 1200 }}"{% endif %}>
+    {% if desktop_image != blank %}
+      <img
+        class="bannerpilot-image"
+        data-bannerpilot-desktop
+        src="{{ desktop_image | image_url: width: 1800 }}"
+        srcset="{{ desktop_image | image_url: width: 750 }} 750w, {{ desktop_image | image_url: width: 1100 }} 1100w, {{ desktop_image | image_url: width: 1500 }} 1500w, {{ desktop_image | image_url: width: 1800 }} 1800w, {{ desktop_image | image_url: width: 2200 }} 2200w"
+        sizes="100vw"
+        width="{{ desktop_image.width }}"
+        height="{{ desktop_image.height }}"
+        alt="{{ desktop_image.alt | escape }}"
+        loading="eager"
+        fetchpriority="high"
+      >
+    {% else %}
+      <img class="bannerpilot-image" data-bannerpilot-desktop alt="" hidden>
+    {% endif %}
+    <div class="bannerpilot-placeholder" data-bannerpilot-placeholder{% if desktop_image != blank %} hidden{% endif %}></div>
+  </picture>
+
+  <div class="bannerpilot-overlay"></div>
+  <div class="bannerpilot-content">
+    <h2 class="bannerpilot-heading" data-bannerpilot-headline>{{ block.settings.heading }}</h2>
+    <div class="bannerpilot-subheading" data-bannerpilot-subheadline>{{ block.settings.subheading }}</div>
+    <a class="bannerpilot-cta" data-bannerpilot-cta href="{{ block.settings.button_link | default: routes.all_products_collection_url }}">
+      {{ block.settings.button_label }}
+    </a>
+  </div>
+
+  <script type="application/json" data-bannerpilot-manifest>
+    {% if runtime_manifest != blank %}{{ runtime_manifest | json }}{% else %}{"version":0,"campaigns":[]}{% endif %}
+  </script>
+</div>
+
+{% schema %}
+{
+  "name": "BannerPilot Hero",
+  "target": "section",
+  "stylesheet": "bannerpilot.css",
+  "javascript": "bannerpilot.js",
+  "settings": [
+    { "type": "image_picker", "id": "desktop_image", "label": "Evergreen desktop image" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Evergreen mobile image" },
+    { "type": "text", "id": "heading", "label": "Evergreen heading", "default": "ברוכים הבאים" },
+    { "type": "textarea", "id": "subheading", "label": "Evergreen subheading", "default": "הבאנר הקבוע של החנות" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "לכל המוצרים" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#ffffff" },
+    { "type": "range", "id": "overlay", "label": "Overlay", "min": 0, "max": 70, "step": 5, "unit": "%", "default": 25 },
+    { "type": "range", "id": "height", "label": "Desktop height", "min": 360, "max": 760, "step": 20, "unit": "px", "default": 560 },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Copy alignment",
+      "default": "right",
+      "options": [
+        { "value": "right", "label": "Right" },
+        { "value": "center", "label": "Center" },
+        { "value": "left", "label": "Left" }
+      ]
+    }
+  ]
+}
+{% endschema %}
