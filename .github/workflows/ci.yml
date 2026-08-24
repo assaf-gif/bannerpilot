@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      SHOPIFY_API_KEY: test_key
+      SHOPIFY_API_SECRET: test_secret
+      SHOPIFY_APP_URL: https://example.com
+      SCOPES: write_files,write_app_proxy
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/bannerpilot
+      OPENAI_API_KEY: test_key
+      OPENAI_IMAGE_MODEL: gpt-image-2
+      OPENAI_IMAGE_QUALITY: medium
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate Prisma client
+        run: npm run db:generate
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
