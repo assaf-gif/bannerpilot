@@ -32,6 +32,8 @@ async function upsertEvent(data: {
   });
 }
 
+const all = ["GENERAL_ECOMMERCE"];
+
 async function main() {
   await upsertEvent({
     slug: "back-to-school-il", country: "IL", name: "Back to School", nameHe: "חזרה לבית הספר",
@@ -59,11 +61,35 @@ async function main() {
   });
   await upsertEvent({
     slug: "black-friday-global", country: "GLOBAL", name: "Black Friday", nameHe: "Black Friday",
-    eventType: "SALE_DAY", categories: ["GENERAL_ECOMMERCE"],
+    eventType: "SALE_DAY", categories: all,
     promptContext: "High-impact premium sale campaign, dark sophisticated commercial lighting, energetic but uncluttered composition, no text in image.",
     defaultHeadlineHe: "Black Friday התחיל", defaultSubheadlineHe: "ההזדמנות שחיכיתם לה כבר כאן",
     year: 2026, eventStart: new Date("2026-11-27T00:00:00Z"), eventEnd: new Date("2026-11-27T23:59:59Z"),
     campaignStart: new Date("2026-11-20T08:00:00Z"), campaignEnd: new Date("2026-11-28T23:59:00Z"),
+  });
+  await upsertEvent({
+    slug: "cyber-monday-global", country: "GLOBAL", name: "Cyber Monday", nameHe: "Cyber Monday",
+    eventType: "SALE_DAY", categories: all,
+    promptContext: "Modern digital shopping campaign, premium technology-inspired ecommerce visual, clean composition, energetic lighting, no text in image.",
+    defaultHeadlineHe: "Cyber Monday כאן", defaultSubheadlineHe: "עוד הזדמנות להתחדש במחירים מיוחדים",
+    year: 2026, eventStart: new Date("2026-11-30T00:00:00Z"), eventEnd: new Date("2026-11-30T23:59:59Z"),
+    campaignStart: new Date("2026-11-29T08:00:00Z"), campaignEnd: new Date("2026-11-30T23:59:00Z"),
+  });
+  await upsertEvent({
+    slug: "hanukkah-il", country: "IL", name: "Hanukkah", nameHe: "חנוכה",
+    eventType: "HOLIDAY", categories: ["FASHION", "KIDS", "HOME", "FURNITURE", "BEAUTY", "JEWELRY", "FOOD", "GENERAL_ECOMMERCE"],
+    promptContext: "Warm premium Festival of Lights atmosphere, subtle candle glow and seasonal cues adapted to the store category, contemporary ecommerce photography, no text in image.",
+    defaultHeadlineHe: "מאירים את החג", defaultSubheadlineHe: "מתחדשים בחנוכה עם בחירות שעושות אור",
+    year: 2026, eventStart: new Date("2026-12-04T16:30:00+02:00"), eventEnd: new Date("2026-12-12T18:00:00+02:00"),
+    campaignStart: new Date("2026-11-24T08:00:00+02:00"), campaignEnd: new Date("2026-12-12T23:59:00+02:00"),
+  });
+  await upsertEvent({
+    slug: "end-of-year-global", country: "GLOBAL", name: "End of Year", nameHe: "סוף שנה",
+    eventType: "SEASONAL", categories: all,
+    promptContext: "Polished end-of-year ecommerce campaign, celebratory but premium, subtle sparkle and festive atmosphere, clean commercial composition, no text in image.",
+    defaultHeadlineHe: "מסיימים את השנה בסטייל", defaultSubheadlineHe: "הזדמנות אחרונה להתחדש לפני השנה החדשה",
+    year: 2026, eventStart: new Date("2026-12-31T00:00:00Z"), eventEnd: new Date("2026-12-31T23:59:59Z"),
+    campaignStart: new Date("2026-12-20T08:00:00Z"), campaignEnd: new Date("2026-12-31T23:59:00Z"),
   });
 }
 
