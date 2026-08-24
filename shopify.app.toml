@@ -36,6 +36,9 @@ compliance_topics = ["customers/redact"]
 uri = "/webhooks/shop/redact"
 compliance_topics = ["shop/redact"]
 
+[events]
+api_version = "unstable"
+
 [app_proxy]
 url = "/app-proxy"
 prefix = "apps"
